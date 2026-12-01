@@ -1,0 +1,16 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charges – suivi des paiements</title><link rel="stylesheet" href="style.css"></head><body>
+<h1>Liste des résidents ayant réglé leurs charges</h1><p class="sub" id="date"></p>
+<div class="stats" id="stats"></div><div class="bar" id="bar"><i></i></div>
+<div class="tools"><input id="q" type="search" placeholder="N° d'appartement" inputmode="numeric"><select id="f"><option value="">Tous</option><option value="1">En retard</option></select></div>
+<div class="wrap" id="t">Chargement…</div>
+<script src="app.js"></script><script>
+document.getElementById('date').textContent=new Date().toLocaleDateString('fr-FR');
+load().then(d=>{
+  const tot=totals(d),n=d.apps.length*d.months.length,paid=d.apps.reduce((s,a)=>s+a.paid.filter(v=>v>0).length,0);
+  stats.innerHTML=`<div><b>${paid}</b>paiements reçus</div><div><b>${n-paid}</b>impayés</div><div><b>${fmt(tot.m.reduce((a,b)=>a+b,0))}</b>collecté</div>`;
+  bar.firstChild.style.width=100*paid/n+'%';t.innerHTML=table(d,false);
+  const go=()=>document.querySelectorAll('tbody tr').forEach(r=>r.hidden=(q.value&&r.dataset.n!==q.value.trim())||(f.value&&r.dataset.late!=='1'));
+  q.oninput=f.onchange=go;
+}).catch(()=>t.textContent='Impossible de charger data.json.');
+</script></body></html>

@@ -1,0 +1,27 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charges – administration</title><link rel="stylesheet" href="style.css"></head><body>
+<h1>Administration des charges</h1>
+<div id="login"><p class="sub">Seul le détenteur du jeton GitHub peut enregistrer. Le jeton reste dans ce navigateur.</p>
+<div class="tools"><input id="repo" placeholder="utilisateur/depot"><input id="tok" type="password" placeholder="Jeton GitHub"><button id="go">Se connecter</button></div></div>
+<div id="panel" hidden><div class="tools"><button id="add" class="alt">Ajouter un mois</button><button id="csv" class="alt">Exporter CSV</button><button id="save">Enregistrer</button></div>
+<p class="msg" id="msg" role="status"></p><div class="wrap" id="t"></div></div>
+<script src="app.js"></script><script>
+let D,sha;const H=()=>({Authorization:'Bearer '+tok.value,Accept:'application/vnd.github+json'});
+const API=()=>`https://api.github.com/repos/${repo.value}/contents/data.json`;
+try{repo.value=localStorage.repo||'';tok.value=localStorage.tok||''}catch(e){}
+const draw=()=>t.innerHTML=table(D,true);
+go.onclick=async()=>{
+  const r=await fetch(API(),{headers:H()});
+  if(!r.ok){alert('Connexion refusée : vérifiez le dépôt et le jeton.');return}
+  const j=await r.json();sha=j.sha;D=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));
+  try{localStorage.repo=repo.value;localStorage.tok=tok.value}catch(e){}
+  login.hidden=true;panel.hidden=false;draw();};
+t.onchange=e=>{const x=e.target.dataset;
+  if(x.ag!==undefined)D.agence[x.ag]=+e.target.value||0;else D.apps[x.k].paid[x.i]=+e.target.value||0;draw();};
+add.onclick=()=>{const n=prompt('Nom du mois (ex. 3ème mois)');if(!n)return;D.months.push(n);D.agence.push(0);D.apps.forEach(a=>a.paid.push(0));draw();};
+csv.onclick=()=>{const L=[['Etage','App',...D.months].join(';'),...D.apps.map(a=>[a.etage,a.n,...a.paid].join(';'))];
+  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/csv'}));l.download='charges.csv';l.click();};
+save.onclick=async()=>{msg.textContent='Enregistrement…';
+  const r=await fetch(API(),{method:'PUT',headers:H(),body:JSON.stringify({message:'Mise à jour des paiements',sha,content:btoa(unescape(encodeURIComponent(JSON.stringify(D,null,1))))})});
+  if(r.ok){sha=(await r.json()).content.sha;msg.textContent='Enregistré. Le site public se met à jour dans une minute.'}else msg.textContent='Échec de l’enregistrement ('+r.status+').';};
+</script></body></html>
