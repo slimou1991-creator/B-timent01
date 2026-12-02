@@ -1,7 +1,7 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Charges – suivi des paiements</title><link rel="stylesheet" href="style.css"></head><body>
 <h1>Les payants et non payants du bloc 1</h1>
-<h1>NB: SVP les non payants doivent payer le plus tôt possible.</h1><p class="sub" id="date"></p>
+<p class="sub" id="date"></p>
 <div class="stats" id="stats"></div><div class="bar" id="bar"><i></i></div>
 <div class="tools"><input id="q" type="search" placeholder="N° d'appartement" inputmode="numeric"><select id="f"><option value="">Tous</option><option value="1">En retard</option></select></div>
 <div class="wrap" id="t">Chargement…</div>
@@ -14,4 +14,6 @@ load().then(d=>{
   const go=()=>document.querySelectorAll('tbody tr').forEach(r=>r.hidden=(q.value&&r.dataset.n!==q.value.trim())||(f.value&&r.dataset.late!=='1'));
   q.oninput=f.onchange=go;
 }).catch(()=>t.textContent='Impossible de charger data.json.');
-</script></body></html>
+</script>
+ <h1>NB: SVP les non payants doivent payer le plus tôt possible.</h1> 
+</body></html>
